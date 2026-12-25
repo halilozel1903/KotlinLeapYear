@@ -1,6 +1,6 @@
-# Kotlin Leap Year 📆 💀 👀
+# Kotlin Leap Year
 
-![Kotlin Leap Year](https://whizpool.com/wp-content/uploads/2022/10/kotlin1.jpg)
+[![CI](https://github.com/halilozel1903/KotlinLeapYear/actions/workflows/ci.yml/badge.svg)](https://github.com/halilozel1903/KotlinLeapYear/actions/workflows/ci.yml)
 
 A **Leap Year** is a year that is evenly divisible by 4, except for years that are divisible by 100 but not by 400. This means that the year 2000 was a leap year, but 1900 was not.
 
@@ -67,22 +67,20 @@ This project follows Clean Architecture principles with clear separation of laye
 
 ### Running the Application
 
-```bash
-# Compile the project
-kotlinc -d out $(find src/main/kotlin -name "*.kt" -type f)
+You need JDK 21. The Gradle wrapper downloads Gradle 9.9.4 and Kotlin 2.5.0.
 
-# Run the application
-kotlin -classpath out com.example.leapyear.MainKt
+```bash
+./gradlew run --console=plain
 ```
 
 ### Example Interaction
 
-```kotlin
+```text
 Enter favorite year: 2024
 2024 is a leap year.
 ```
 
-```kotlin
+```text
 Enter favorite year: 2023
 2023 is not a leap year.
 ```
@@ -91,49 +89,44 @@ Enter favorite year: 2023
 
 The application validates input and provides meaningful error messages:
 
-```kotlin
+```text
 Enter favorite year: abc
 Error: Invalid input
 ```
 
-```kotlin
+```text
 Enter favorite year: -5
 Error: Year must be a positive number
 ```
 
 ## 📝 Code Example
 
-The core leap year logic is encapsulated in the domain entity:
+The leap year rule lives in the domain entity, [Year.kt](src/main/kotlin/com/example/leapyear/domain/model/Year.kt):
 
 ```kotlin
-fun isLeapYear(year: Int?): Boolean {
-    return if (year != null) {
-        (year % 4 == 0) && (year % 100 != 0 || year % 400 == 0)
-    } else {
-        false
+data class Year(val value: Int) {
+    init {
+        require(value > 0) { "Year must be a positive number" }
     }
-}
 
-fun main() {
-    print("Enter favorite year: ")
-    val year = readlnOrNull()?.toInt()
-    if (isLeapYear(year)) {
-        println("$year is a leap year.")
-    } else {
-        println("$year is not a leap year.")
-    }
+    fun isLeapYear(): Boolean =
+        (value % 4 == 0) && (value % 100 != 0 || value % 400 == 0)
 }
 ```
 
-In this program, the `isLeapYear()` function takes a year as input and returns true if it is a leap year, and false otherwise. The function checks if the year is divisible by 4, and if it is, it checks if it is not divisible by 100 or if it is divisible by 400.
+A year must be divisible by 4. If it is also divisible by 100, it must be divisible by 400 too.
 
 ## 🧪 Testing
 
-The architecture makes testing easier by allowing each layer to be tested independently:
+```bash
+./gradlew test
+```
 
-- **Unit Tests**: Test use cases and domain logic in isolation
-- **Integration Tests**: Test repository implementations with mock data sources
-- **UI Tests**: Test view models with mock repositories
+- `YearTest` checks the leap year rule and the validation.
+- `IsLeapYearUseCaseTest` checks the use case, including invalid years.
+- `LeapYearViewModelTest` runs typed input through the data source, the repository and the view model.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for more about the layers.
 
 ## Donation 💸
 
@@ -142,27 +135,6 @@ You can support by buying a coffee. ☕️
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/halilozel1903)
 
 
-## License ℹ️
-```
-MIT License
+## License
 
-Copyright (c) 2024 Halil OZEL
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+MIT. See [LICENSE](LICENSE).

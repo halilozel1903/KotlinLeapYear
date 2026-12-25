@@ -1,44 +1,32 @@
 package com.example.leapyear.domain.model
 
-/**
- * Tests for the Year domain entity.
- */
-fun main() {
-    testValidYear()
-    testLeapYearLogic()
-    testInvalidYear()
-    println("✓ All Year entity tests passed!")
-}
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-private fun testValidYear() {
-    // Test valid year creation
-    val year = Year(2024)
-    assert(year.value == 2024) { "Year value should be 2024" }
-}
-
-private fun testLeapYearLogic() {
-    // Test leap year logic
-    assert(Year(2024).isLeapYear()) { "2024 should be a leap year" }
-    assert(!Year(2023).isLeapYear()) { "2023 should not be a leap year" }
-    assert(Year(2000).isLeapYear()) { "2000 should be a leap year (divisible by 400)" }
-    assert(!Year(1900).isLeapYear()) { "1900 should not be a leap year (divisible by 100 but not 400)" }
-    assert(Year(2020).isLeapYear()) { "2020 should be a leap year" }
-    assert(!Year(2021).isLeapYear()) { "2021 should not be a leap year" }
-}
-
-private fun testInvalidYear() {
-    // Test invalid year creation
-    try {
-        Year(0)
-        error("Should have thrown IllegalArgumentException for year 0")
-    } catch (e: IllegalArgumentException) {
-        // Expected
+class YearTest {
+    @Test
+    fun `keeps the given value`() {
+        assertEquals(2024, Year(2024).value)
     }
-    
-    try {
-        Year(-1)
-        error("Should have thrown IllegalArgumentException for negative year")
-    } catch (e: IllegalArgumentException) {
-        // Expected
+
+    @Test
+    fun `years divisible by 4 are leap years`() {
+        assertTrue(Year(2024).isLeapYear())
+        assertFalse(Year(2023).isLeapYear())
+    }
+
+    @Test
+    fun `century years are leap years only when divisible by 400`() {
+        assertTrue(Year(2000).isLeapYear())
+        assertFalse(Year(1900).isLeapYear())
+    }
+
+    @Test
+    fun `rejects zero and negative years`() {
+        assertFailsWith<IllegalArgumentException> { Year(0) }
+        assertFailsWith<IllegalArgumentException> { Year(-1) }
     }
 }
